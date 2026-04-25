@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LXPASTEF - Guarda tus scripts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            font-family: monospace;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: rgba(10,14,27,0.9);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            border: 2px solid #4ecdc4;
+        }
+        .lx-badge {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 2rem;
+            color: #0a0e27;
+            display: inline-block;
+        }
+        .subtitle {
+            color: #4ecdc4;
+            margin-top: 10px;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        .panel {
+            background: rgba(10,14,23,0.95);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #4ecdc4;
+        }
+        .panel-title {
+            color: #4ecdc4;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #4ecdc4;
+            padding-bottom: 10px;
+        }
+        textarea {
+            width: 100%;
+            height: 350px;
+            background: #070b14;
+            border: 1px solid #2a2f45;
+            border-radius: 12px;
+            padding: 15px;
+            color: #e0e5ff;
+            font-family: monospace;
+            font-size: 13px;
+            resize: vertical;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #070b14;
+            border: 1px solid #4ecdc4;
+            border-radius: 10px;
+            color: white;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+        button {
+            background: #2a2f45;
+            border: 1px solid #4ecdc4;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #4ecdc4;
+            color: #0a0e27;
+        }
+        .btn-primary {
+            background: #4ecdc4;
+            color: #0a0e27;
+        }
+        .link-box {
+            background: #070b14;
+            border: 2px solid #4ecdc4;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            word-break: break-all;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4ecdc4;
+            color: #0a0e27;
+            padding: 12px 24px;
+            border-radius: 10px;
+            animation: fadeOut 2s ease forwards;
+            z-index: 1000;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        .script-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .script-item {
+            background: rgba(78,205,196,0.1);
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .script-item a {
+            color: #4ecdc4;
+            text-decoration: none;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c7293;
+            margin-top: 25px;
+        }
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <span class="lx-badge">LXPASTEF</span>
+                <p class="subtitle">🔗 Guarda y comparte tus scripts | Links con /raw al final</p>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-title">📝 Crear nuevo paste</div>
+                <input type="text" id="pasteTitle" placeholder="Título del script (opcional)">
+                <textarea id="pasteCode" placeholder="Pega tu código aquí..."></textarea>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button class="btn-primary" onclick="crearPaste()">🔗 Crear Paste</button>
+                    <button onclick="limpiarForm()">🗑️ Limpiar</button>
+                </div>
+                <div id="resultado" style="display:none; margin-top:15px;"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">📚 Tus Scripts Guardados</div>
+                <div id="listaScripts" class="script-list">
+                    <p style="color:#8b93b0; text-align:center;">No hay scripts guardados aún.<br>Crea uno nuevo →</p>
+                </div>
+                <button onclick="borrarTodos()" style="margin-top:15px; background:#ff6b6b;">🗑️ Borrar Todos</button>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top:25px;">
+            <div class="panel-title">🎮 Cómo usar en tu executor</div>
+            <p style="color:#8b93b0; margin-bottom:10px;">Link formato: <code style="background:#070b14; padding:5px;">https://tusitio.com/LXpastef/ID/raw</code></p>
+            <input type="text" id="ejemploComando" readonly value='loadstring(game:HttpGet("https://tusitio.com/LXpastef/123/raw"))()' style="color:#4ecdc4;">
+            <button onclick="copiarEjemplo()">📋 Copiar Ejemplo</button>
+        </div>
+
+        <div class="footer">
+            <p>LXPASTEF - Links con /raw al final | Compatible con todos los executores</p>
+        </div>
+    </div>
+
+    <script>
+        let scripts = JSON.parse(localStorage.getItem('lxpastef') || '{}');
+        
+        function guardarScripts() {
+            localStorage.setItem('lxpastef', JSON.stringify(scripts));
+            mostrarLista();
+        }
+        
+        function generarID() {
+            return Math.random().toString(36).substring(2, 10);
+        }
+        
+        function crearPaste() {
+            let titulo = document.getElementById('pasteTitle').value;
+            let codigo = document.getElementById('pasteCode').value;
+            
+            if (codigo.trim() === '') {
+                mostrarToast('❌ No puedes guardar un script vacío');
+                return;
+            }
+            
+            let id = generarID();
+            let fecha = new Date().toLocaleString();
+            
+            scripts[id] = {
+                titulo: titulo || 'Script sin título',
+                codigo: codigo,
+                fecha: fecha
+            };
+            
+            guardarScripts();
+            
+            // Link con /raw al final
+            let rawLink = window.location.origin + window.location.pathname.replace('.html', '') + '/' + id + '/raw';
+            
+            document.getElementById('resultado').innerHTML = `
+                <div class="link-box">
+                    <p><strong>✅ Script guardado correctamente</strong></p>
+                    <p>🔗 Link con /raw (copia esto):</p>
+                    <a href="${rawLink}" target="_blank" style="color:#4ecdc4;">${rawLink}</a>
+                    <br><br>
+                    <p>📋 Comando para executor:</p>
+                    <input type="text" value='loadstring(game:HttpGet("${rawLink}"))()' readonly style="background:#0a0e27; color:#4ecdc4;">
+                    <button onclick="navigator.clipboard.writeText('loadstring(game:HttpGet(\\'${rawLink}\\'))()')">📋 Copiar Comando</button>
+                </div>
+            `;
+            document.getElementById('resultado').style.display = 'block';
+            
+            document.getElementById('pasteTitle').value = '';
+            document.getElementById('pasteCode').value = '';
+            
+            mostrarToast('✅ Script guardado en LXPASTEF');
+        }
+        
+        function mostrarLista() {
+            let listaDiv = document.getElementById('listaScripts');
+            let keys = Object.keys(scripts);
+            
+            if (keys.length === 0) {
+                listaDiv.innerHTML = '<p style="color:#8b93b0; text-align:center;">No hay scripts guardados aún.<br>Crea uno nuevo →</p>';
+                return;
+            }
+            
+            let html = '';
+            for (let id of keys) {
+                let script = scripts[id];
+                let rawLink = window.location.origin + window.location.pathname.replace('.html', '') + '/' + id + '/raw';
+                html += `
+                    <div class="script-item">
+                        <div>
+                            <strong style="color:#4ecdc4;">${escapeHtml(script.titulo)}</strong>
+                            <br>
+                            <small style="color:#8b93b0;">${script.fecha}</small>
+                            <br>
+                            <a href="${rawLink}" target="_blank" style="font-size:11px;">${rawLink.substring(0, 50)}...</a>
+                        </div>
+                        <div>
+                            <button onclick="copiarLink('${rawLink}')" style="padding:5px 10px;">📋</button>
+                            <button onclick="borrarScript('${id}')" style="padding:5px 10px; background:#ff6b6b;">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }
+            listaDiv.innerHTML = html;
+        }
+        
+        function borrarScript(id) {
+            if (confirm('¿Borrar este script?')) {
+                delete scripts[id];
+                guardarScripts();
+                mostrarToast('🗑️ Script borrado');
+            }
+        }
+        
+        function borrarTodos() {
+            if (confirm('¿Borrar TODOS los scripts? Esta acción no se puede deshacer.')) {
+                scripts = {};
+                guardarScripts();
+                mostrarToast('🗑️ Todos los scripts fueron borrados');
+            }
+        }
+        
+        function copiarLink(link) {
+            navigator.clipboard.writeText(link);
+            mostrarToast('📋 Link copiado');
+        }
+        
+        function copiarEjemplo() {
+            let ejemplo = document.getElementById('ejemploComando').value;
+            navigator.clipboard.writeText(ejemplo);
+            mostrarToast('📋 Ejemplo copiado');
+        }
+        
+        function limpiarForm() {
+            document.getElementById('pasteTitle').value = '';
+            document.getElementById('pasteCode').value = '';
+            document.getElementById('resultado').style.display = 'none';
+            mostrarToast('🗑️ Formulario limpiado');
+        }
+        
+        function mostrarToast(msg) {
+            let toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+        
+        function escapeHtml(text) {
+            return text.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        // Manejar links con formato /raw al final
+        let path = window.location.pathname;
+        let urlParams = new URLSearchParams(window.location.search);
+        
+        // Buscar /ID/raw al final de la URL
+        let rawMatch = path.match(/\/([a-z0-9]+)\/raw$/);
+        
+        if (rawMatch) {
+            let id = rawMatch[1];
+            if (scripts[id]) {
+                document.body.innerHTML = `<pre style="color:#e0e5ff; background:#0a0e27; padding:30px; margin:0; white-space:pre-wrap; font-family:monospace; font-size:14px; min-height:100vh;">${scripts[id].codigo}</pre>`;
+            } else {
+                document.body.innerHTML = `<h1 style="color:#ff6b6b; text-align:center; margin-top:50px;">❌ Script no encontrado</h1>`;
+            }
+        }
+        
+        mostrarLista();
+    </script>
+</body>
+  </html>
